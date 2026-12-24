@@ -1,0 +1,18 @@
+# Dependencias (aplica en cualquier subcarpeta)
+node_modules
+
+# Builds de Next.js y TypeScript
+.next/
+dist/
+out/
+
+# Variables de entorno y llaves (¡muy importante!)
+.env
+.env.*
+!.env.example
+core-api/config/master.key
+
+# Logs y archivos temporales
+*.log
+.DS_Store
+PulseDocs.code-workspace
