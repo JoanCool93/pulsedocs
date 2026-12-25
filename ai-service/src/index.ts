@@ -42,14 +42,21 @@ fastify.post("/internal/embed", async (request, reply) => {
         await client.query("DELETE FROM document_chunks WHERE document_id = $1", [document_id]);
 
         for (let i = 0; i< chunks.length; i++) {
+            const chunk = chunks[i];
+            if (!chunk) continue;
+
             const embeddingRes = await openai.embeddings.create({
                 // model: "text-embeddings-3-small", //This is for OpenAI
                 model: "gemini-embedding-001",
-                input: chunks[i],
+                input: chunk,
                 dimensions: 1536, //Esto solo se ocupa para Gemini
             });
 
-            const vectorStr = `[${embeddingRes.data[0].embedding.join(",")}]`;
+            const embedding = embeddingRes.data[0]?.embedding;
+            if (!embedding) {
+                throw new Error(`No embedding returned for chunk ${i}`);
+            }
+            const vectorStr = `[${embedding.join(",")}]`;
 
             await client.query(
                 `INSERT INTO document_chunks (document_id, chunk_index, content, embedding, created_at, updated_at)
@@ -89,7 +96,12 @@ fastify.post("/api/chat", async (request, reply) => {
         input: question,
         dimensions: 1536, //Esto solo se ocupa para Gemini
     });
-    const queryVector = `[${qEmbedding.data[0].embedding.join(",")}]`;
+
+    const embedding = qEmbedding.data[0]?.embedding;
+    if (!embedding) {
+        throw new Error(`No embedding returned for question ${question}`);
+    }
+    const queryVector = `[${embedding.join(",")}]`;
 
     //Busqueda semantica en pgvector filtrando por organizacion (multi-tenant)
     const { rows } = await pool.query(
