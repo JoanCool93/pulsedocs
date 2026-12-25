@@ -97,11 +97,11 @@ fastify.post("/api/chat", async (request, reply) => {
         dimensions: 1536, //Esto solo se ocupa para Gemini
     });
 
-    const embedding = qEmbedding.data[0]?.embedding;
-    if (!embedding) {
-        throw new Error(`No embedding returned for question ${question}`);
+    const questionVector = qEmbedding.data[0]?.embedding;
+    if (!questionVector) {
+        return reply.status(500).send({ error: "Failed to generate question embedding" });
     }
-    const queryVector = `[${embedding.join(",")}]`;
+    const queryVector = `[${questionVector.join(",")}]`;
 
     //Busqueda semantica en pgvector filtrando por organizacion (multi-tenant)
     const { rows } = await pool.query(
