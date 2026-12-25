@@ -91,9 +91,10 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: core_api_production
-    username: core_api
-    password: <%= ENV["CORE_API_DATABASE_PASSWORD"] %>
+    url: <%= ENV["CORE_API_DATABASE_URL"] %>
+    # database: core_api_production
+    # username: core_api
+    # password: <%= ENV["CORE_API_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: core_api_production_cache
