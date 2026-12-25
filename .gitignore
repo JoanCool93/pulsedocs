@@ -16,3 +16,4 @@ core-api/config/master.key
 *.log
 .DS_Store
 PulseDocs.code-workspace
+.neon
